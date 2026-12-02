@@ -39,6 +39,7 @@ Read this file first, then load the reference that matches the task:
 | Preference pages, presets, validation, input/selection widgets, progress, Qt lifecycle | `references/preferences-and-widgets.md` |
 | Icons, resources, SVG, translations, Qt tooling | `references/resources-i18n.md` |
 | FeaturePython objects, properties, extensions, ViewProviders, migrations | `references/document-objects.md` |
+| Rotations and placements: constructors, composition order, rotation about a point | `references/rotations-and-placements.md` |
 | Pivy/Coin3D scene graphs, display modes, camera, context menus, drag/drop | `references/pivy-coin.md` |
 | Document/object/selection/transaction observers, view callbacks, cleanup | `references/events-and-lifecycle.md` |
 | Key FreeCAD API methods by area | `references/freecad-api-map.md` |
