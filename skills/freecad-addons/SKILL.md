@@ -2,16 +2,18 @@
 name: freecad-addons
 description: >-
   Use when creating, reviewing, refactoring, packaging, or debugging a FreeCAD
-  addon for FreeCAD 1.1+ — workbenches, toolbar or menu extensions, importers,
+  addon (Mod) or a FreeCAD macro (.FCMacro, single or multi-file) for FreeCAD
+  1.1+ — workbenches, toolbar or menu extensions, importers,
   preferences, translations, FeaturePython document objects, properties,
   extensions, observers, Pivy/Coin3D view providers, or Qt Quick/QML
   (QQuickWidget) interfaces and task panels. Covers the modern namespaced
-  layout, package.xml metadata, commands, resources, testing, security, Addon
+  layout, package.xml metadata, macro dunder metadata and distribution,
+  commands, resources, testing, security, Addon
   Index admission, AI/MCP safety, and release quality. Do NOT use for FreeCAD
-  core C++ development or single-file macros.
+  core C++ development.
 metadata:
   author: mnesarco
-  version: "1.2"
+  version: "1.3"
   freecad: ">=1.1"
   category: domain
 ---
@@ -27,12 +29,23 @@ The rules are distilled from modern addons such as Vars, Tiles, FileExplorer,
 FreeCAD_Svg, Channels, MarzWorkbench, and FreeCAD-Nxt, with their older or
 legacy practices removed rather than copied.
 
+## Macro or addon?
+
+One task that the user starts on demand is a **macro**; anything more is usually
+an **addon**. Section 1 of `references/macros.md` has the full criteria.
+
+For a macro, read `references/macros.md` first; it replaces the layout, entry
+point, command, and manifest rules below. Non-negotiables 6, 7, 9, 11, 12, and
+15–20 still apply, and so do the API references. Use the Index admission rules
+only if the macro ships in its own repository.
+
 ## How to use this skill
 
 Read this file first, then load the reference that matches the task:
 
 | Task | Reference |
 |---|---|
+| Macros: metadata, single and multi-file, dialogs, command line, distribution | `references/macros.md` |
 | Directory layout, entry points, `package.xml`, `pyproject.toml`, release | `references/layout-and-manifest.md` |
 | Workbench, commands, menus/toolbars, Qt dialogs, preferences, logging | `references/ui-and-commands.md` |
 | QML/Qt Quick surfaces, bridges, models, theme, task panels, docks, overlays | `references/qml-and-qtquick.md` |

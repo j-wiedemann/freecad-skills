@@ -1,22 +1,23 @@
 # FreeCAD agent skills
 
-Agent skills (Claude Code, OpenCode) for FreeCAD addon development. Each skill
-is a directory with a `SKILL.md` entry point plus reference files the agent
+Agent skills (Claude Code, OpenCode) for FreeCAD addon and macro development.
+Each skill is a directory with a `SKILL.md` entry point plus reference files the agent
 loads on demand.
 
 ## Skills
 
-### `freecad-addons` — FreeCAD 1.1+ addon development
+### `freecad-addons` — FreeCAD 1.1+ addon and macro development
 
 Use when creating, reviewing, refactoring, packaging, or debugging a FreeCAD
 addon: workbenches, commands, preferences, translations, FeaturePython document
 objects, extensions, observers, Pivy/Coin3D view providers, and Qt Quick/QML
-interfaces and task panels. Covers the modern namespaced layout, `package.xml`
-metadata, testing, security, Addon Index admission, AI/MCP safety, and release
-quality. Not for FreeCAD core C++ work or single-file macros.
+interfaces and task panels. Also for single and multi-file macros. Covers the
+modern namespaced layout, `package.xml` metadata, testing, security, Addon Index admission, AI/MCP safety, and release
+quality. Not for FreeCAD core C++ work.
 
 | Reference | Contents |
 |---|---|
+| `macros.md` | Macros: metadata, single and multi-file, dialogs, command line, distribution |
 | `layout-and-manifest.md` | Directory layout, entry points, `package.xml`, `pyproject.toml`, release |
 | `ui-and-commands.md` | Workbench, commands, menus/toolbars, Qt dialogs, logging |
 | `qml-and-qtquick.md` | QML/Qt Quick hosting, bridges, models, theme, task panels, docks, overlays |
