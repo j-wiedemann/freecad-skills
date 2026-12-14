@@ -437,6 +437,9 @@ rule. Rank by impact.
 - [ ] Attach/Link/Group extensions are declared and configured
       (`positionBySupport`, `configLinkProperty`).
 - [ ] PartDesign features respect `Placement`, `BaseFeature`, `AddSubShape`.
+- [ ] Global placements use `App.GeoFeature.getGlobalPlacementOf()` with a root
+      and path from unresolved selection; tested on an object inside a linked,
+      moved container.
 - [ ] `onDocumentRestored()` is idempotent and tested on old files.
 - [ ] One serialization convention (`dumps`/`loads` or
       `__getstate__`/`__setstate__`), with small versioned state.
@@ -504,6 +507,7 @@ as precedent:
 | `.qrc` / `.rcc` / `pyside6-rcc` | Tied to the Qt major version | Plain SVG + `Gui.addIconPath()`; plain QML under `resources/qml/` |
 | Heavy imports or heavyweight setup at module scope | Slows every FreeCAD startup | Defer to `Initialize()` / `Activated()`; keep `addCommand` registration lightweight |
 | `QApplication.processEvents()` in recompute/transaction | Re-entrancy, invalidated objects, crashes | Task panel / chunked work / progress dialog |
+| `obj.getGlobalPlacement()` | Deprecated; wrong through links, missing on `App::Link` | `App.GeoFeature.getGlobalPlacementOf(target, root, subname)` |
 | `__del__` for observers or critical cleanup | Not guaranteed to run; late shutdown crashes | Explicit `removeObserver` / lifecycle methods |
 | Polling documents/selection on a timer | Slow, misses events, burns CPU | Document/selection observers; debounce only high-frequency events |
 | Registering a new observer per command | Leaks callbacks and keeps old widgets alive | One observer per owner, removed on teardown |

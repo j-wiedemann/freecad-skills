@@ -1,6 +1,6 @@
 {
   "name": "freecad-addons",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "FreeCAD 1.1+ addon and macro development: workbenches, macros, commands, preferences, translations, FeaturePython objects, observers, Pivy/Coin3D view providers, Qt Quick/QML interfaces, Addon Index admission, AI/MCP safety, packaging, testing and release quality.",
   "author": {
     "name": "Frank Martínez",

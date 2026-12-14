@@ -24,7 +24,7 @@ quality. Not for FreeCAD core C++ work.
 | `preferences-and-widgets.md` | Preference pages, presets, validation, input widgets, progress |
 | `resources-i18n.md` | Icons, SVG, translations, Qt tooling |
 | `document-objects.md` | FeaturePython objects, properties, extensions, ViewProviders, migrations |
-| `rotations-and-placements.md` | Rotations and placements: constructors, composition order, rotation about a point |
+| `rotations-and-placements.md` | Rotations and placements: constructors, composition order, rotation about a point, global placement through links |
 | `pivy-coin.md` | Coin3D scene graphs, display modes, camera, context menus, drag/drop |
 | `events-and-lifecycle.md` | Document/object/selection observers, view callbacks, cleanup |
 | `freecad-api-map.md` | Key FreeCAD API methods by area |

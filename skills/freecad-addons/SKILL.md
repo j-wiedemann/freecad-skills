@@ -52,7 +52,7 @@ Read this file first, then load the reference that matches the task:
 | Preference pages, presets, validation, input/selection widgets, progress, Qt lifecycle | `references/preferences-and-widgets.md` |
 | Icons, resources, SVG, translations, Qt tooling | `references/resources-i18n.md` |
 | FeaturePython objects, properties, extensions, ViewProviders, migrations | `references/document-objects.md` |
-| Rotations and placements: constructors, composition order, rotation about a point | `references/rotations-and-placements.md` |
+| Rotations and placements: constructors, composition order, rotation about a point, global placement through links | `references/rotations-and-placements.md` |
 | Pivy/Coin3D scene graphs, display modes, camera, context menus, drag/drop | `references/pivy-coin.md` |
 | Document/object/selection/transaction observers, view callbacks, cleanup | `references/events-and-lifecycle.md` |
 | Key FreeCAD API methods by area | `references/freecad-api-map.md` |
@@ -279,6 +279,7 @@ These are part of the addon surface and are easy to miss:
 | Transactions | Context manager around document changes; `openTransaction` / `commitTransaction` / `abortTransaction`; intentional abort on cancel. |
 | Progress | `Base.ProgressIndicator` `start` / `next` / `stop`, stopped in `finally`. |
 | Selection | `Gui.Selection.getSelection()` / `getSelectionEx()`; validate types and order; preserve/restore selection. |
+| Global placement | `App.GeoFeature.getGlobalPlacementOf(target, root, subname)` with root and path from `getSelectionEx("", 0)`; never the deprecated `obj.getGlobalPlacement()`, which breaks with links. See `references/rotations-and-placements.md`. |
 | Observers | `App.addDocumentObserver`, `Gui.Selection.addObserver`, document/object/selection/transaction slots; remove the same instance. |
 | View callbacks | `addEventCallback`, `addEventCallbackPivy`, `addDraggerCallback`; remove on teardown. |
 | Property modes | `ReadOnly`, `Transient`, `Hidden`, `Output`, `NoRecompute`, `NoPersist`; `setEditorMode`, `setPropertyStatus`. |

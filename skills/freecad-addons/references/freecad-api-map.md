@@ -61,7 +61,7 @@ Use a transaction context manager in application code rather than repeating
 | `obj.adjustRelativeLinks(parent)` | Keep links correct when reparenting. |
 | `obj.getParent()` / `getParentGeoFeatureGroup()` | Parent/group lookup. |
 | `obj.isDerivedFrom(type_id)` | Check base type. |
-| `obj.getSubObject(sub)` / `getSubObjects()` | Resolve sub-elements/children. |
+| `obj.getSubObject(sub)` / `getSubObjects()` | Resolve sub-elements/children. Returns a shape in global coordinates when `obj` is the root; `retType=1` returns the document object. |
 | `obj.addObject(child)` / `removeObject(child)` | Group-like containers. |
 | `obj.MustExecute` | Object needs recompute. |
 | `obj.Removing` | Object is being removed. |
@@ -72,7 +72,8 @@ Use a transaction context manager in application code rather than repeating
 | `obj.supportedProperties()` | Property types this object supports. |
 | `obj.Shape` / `Mesh` / `Points` | Geometry containers, depending on type. |
 | `obj.Placement` | Placement, where the type provides it. |
-| `obj.getGlobalPlacementOf(target, root, sub)` | Link-aware global placement; prefer over deprecated `getGlobalPlacement`. |
+| `App.GeoFeature.getGlobalPlacementOf(target, root, sub)` | Link-aware global placement (static). Replaces the deprecated `obj.getGlobalPlacement()`. See `references/rotations-and-placements.md`, section 7. |
+| `obj.Parents` | `(root, subname)` pairs, one or more per occurrence of the object. |
 
 Property flags and editor modes are covered in `references/document-objects.md`.
 
@@ -191,7 +192,8 @@ Reacquire the active view when the document or view changes; do not hold a stale
 | API | Use |
 |---|---|
 | `Gui.Selection.getSelection()` | Selected objects. |
-| `Gui.Selection.getSelectionEx()` | Selected objects with sub-element names and pick points. |
+| `Gui.Selection.getSelectionEx()` | Selected objects with sub-element names and pick points, resolved to the innermost object. |
+| `Gui.Selection.getSelectionEx("", 0)` | Same, unresolved: root object plus full subname path. Required for global placements. |
 | `Gui.Selection.addSelection(doc, obj, sub)` | Add to selection. |
 | `Gui.Selection.removeSelection(doc, obj, sub)` | Remove from selection. |
 | `Gui.Selection.clearSelection()` | Clear selection. |

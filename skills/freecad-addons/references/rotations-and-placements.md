@@ -2,7 +2,7 @@
 
 This reference covers the `App.Rotation` and `App.Placement` API for FreeCAD
 1.1+: constructing rotations, composing them in the right order, rotating
-about a point, and the angle-unit and copy traps that break otherwise correct
+about a point, global placements through containers and links, and the angle-unit and copy traps that break otherwise correct
 code. Placement appears on every `App::GeoFeature`-derived object and drives
 attachment, link arrays, and PartDesign features; the object-level rules are
 in `references/document-objects.md`.
@@ -33,15 +33,23 @@ box.Placement = App.Placement(
 
 Rules:
 
-- **Reading `obj.Placement` returns a detached copy.** In-place changes such
-  as `obj.Placement.Base = ...` or `obj.Placement.rotate(...)` are silently
-  discarded. Mutate a local value and assign it back:
+- **One change: edit `obj.Placement` directly.** `obj.Placement.Base = ...`,
+  `obj.Placement.Base.x = ...`, `obj.Placement.rotate(...)`, and
+  `obj.Placement.move(...)` all update the object.
+- **Several changes: edit a copy, then assign it.** A placement stored in a
+  variable is not a live reference: only its first change reaches the object,
+  and later ones are silently lost until you assign it back. `copy()` avoids
+  the half-applied state and changes the property once:
 
 ```python
-pl = box.Placement
+pl = box.Placement.copy()
 pl.Base = App.Vector(10, 0, 0)
+pl.Rotation = App.Rotation(App.Vector(0, 0, 1), 90)
 box.Placement = pl
 ```
+
+- Items of an `App::PropertyPlacementList` are copies: `obj.List[0].Base = ...`
+  is lost. Change the list and assign the whole list back.
 
 - Changing `Placement` moves the shape immediately and doesn't re-run the
   object's own `execute()`, but it does mark the object touched. Recompute if
@@ -216,10 +224,8 @@ Rprime.Axis                    # Vector(0, 1, 0)
   zero translation: `pl * rot` rotates in the local (body) frame,
   `rot * pl` in the world frame.
 - The global placement of a nested object is the product of the container
-  placements, outermost first: `global = pl0 * pl1 * ... * plN`. When links
-  are involved, prefer `App.GeoFeature.getGlobalPlacementOf(target, root, subname)`
-  (a static method; the result does not depend on any instance) over
-  hand-rolled chains (see `references/freecad-api-map.md`).
+  placements, outermost first: `global = pl0 * pl1 * ... * plN`. Do not
+  hand-roll that chain; see section 7.
 
 ## 5. Rotation about a point
 
@@ -288,16 +294,110 @@ pl1_new = pl0.inverse() * gpl * tail.inverse()
   Set the result inside a transaction (see `references/events-and-lifecycle.md`)
   and recompute once at the end.
 
-## 7. Common mistakes
+## 7. Global placement of nested and linked objects
+
+`obj.Placement` is local to the parent container. Get the global placement with
+the static method `App.GeoFeature.getGlobalPlacementOf(target, root, subname)`.
+
+Do not use `obj.getGlobalPlacement()`. It is deprecated because it cannot
+handle links: an object shown through an `App::Link` has one global placement
+per occurrence, and the method only knows the object, so it returns the
+placement of the original. `App::Link` objects do not have the method at all
+and raise `AttributeError`.
+
+| Argument | Meaning |
+|---|---|
+| `target` | The object whose placement you want. It must be on the path. |
+| `root` | The top-level object where the path starts. |
+| `subname` | Dotted path of object **names** (not labels) from `root`, without `root` itself: `"Link.Box.Face1"`. An object path ends with a dot: `"Link.Box."`. |
+
+A wrong path or a `target` that is not on it does **not** raise: the result is
+silently the placement of some other object on the path. Resolve the target from
+the same path, which also validates it:
+
+```python
+def global_placement(root, subname=""):
+    """Return the global placement of the object at root/subname."""
+    target = root.getSubObject(subname, retType=1)  # 1 = the document object
+    if target is None:
+        raise ValueError(f"Cannot resolve {root.Name}.{subname}")
+    return App.GeoFeature.getGlobalPlacementOf(target, root, subname)
+```
+
+### Where root and subname come from
+
+**The selection** is the best source, because it identifies the occurrence the
+user picked. Ask for unresolved selection; the default resolves to the innermost
+object and discards the path:
+
+```python
+for sel in Gui.Selection.getSelectionEx("", 0):  # 0 = do not resolve
+    for sub in sel.SubElementNames or ("",):     # empty: the root is selected
+        placement = global_placement(sel.Object, sub)
+```
+
+Selection observers need the same: `Gui.Selection.addObserver(observer, 0)`.
+
+**A known object without a path**: `obj.Parents` lists `(root, subname)` pairs.
+It is empty for a top-level object, can contain duplicates, and has several
+entries when links show the object more than once. Never pick one arbitrarily:
+
+```python
+def single_occurrence(obj):
+    """Return (root, subname), or raise if the object appears more than once."""
+    paths = set(obj.Parents) or {(obj, "")}
+    if len(paths) > 1:
+        raise ValueError(f"{obj.Label} appears more than once; select one.")
+    return paths.pop()
+```
+
+Store the root and subname together when a tool must remember an occurrence. The
+object alone is not enough.
+
+### Using it
+
+- Local point to global: `global_placement(root, sub).multVec(point)`. Global to
+  local: `global_placement(root, sub).inverse().multVec(point)`.
+- Move an object to a desired global placement `wanted` (its parents stay put).
+  Moving an object inside a linked container moves it in every occurrence:
+
+```python
+obj = root.getSubObject(subname, retType=1)
+obj.Placement = obj.Placement * global_placement(root, subname).inverse() * wanted
+```
+
+- For geometry, skip the placement: `root.getSubObject(subname)` and
+  `Part.getShape(root, subname, needSubElement=True)` already return the shape in
+  global coordinates. Applying the global placement again transforms it twice.
+- `obj.Shape` already includes `obj.Placement`. To globalize it, *assign*
+  `shape.Placement = global_placement(root, sub)` on a copy of a plain feature's
+  shape; do not multiply the two.
+- Do not depend on global placements in `execute()`. A parent can move after the
+  object was recomputed, which leaves the result stale. Compute them in the
+  command or macro.
+
+### Limits
+
+- `getGlobalPlacementOf` ignores a link's `LinkTransform` and `Scale`. With
+  `LinkTransform=True` the linked object's own placement also applies, and the
+  result is wrong. If links may use either, `root.getSubObject(subname, retType=3)`
+  returns the accumulated placement, and `retType=2` returns `(object, matrix, shape)`
+  with the scale in the matrix.
+- For a link array with `ShowElement=True`, the path must use the element's name
+  (`"Array_i1.Box."`). The index form (`"1.Box."`) silently loses the
+  placements; it is only correct with `ShowElement=False`. `Parents` can omit the
+  array element, so use the selection for arrays.
+
+## 8. Common mistakes
 
 - Passing radians to `App.Rotation(axis, angle)` or `pl.rotate()` — those take
   degrees. `rot.Angle` and `Vector.getAngle()` return radians; `rot.Yaw`,
   `rot.Pitch`, and `rot.Roll` are degrees.
-- Mutating `obj.Placement` in place and expecting the object to move — the
-  property read is a detached copy; assign back.
-- Assigning `Placement` on an object with the Attach extension — attachment
-  drives `Placement`, so the assignment has no effect; edit
-  `AttachmentOffset` instead.
+- Storing `pl = obj.Placement`, changing it more than once, and not assigning
+  it back — only the first change reaches the object (section 1).
+- Assigning `Placement` on an object with the Attach extension — while
+  attached (`MapMode` is not `Deactivated`), the next recompute of the object
+  overwrites it; edit `AttachmentOffset` instead.
 - Calling `pl.inverted()` (does not exist) or `rot.inverse()` (does not
   exist); the methods are `Placement.inverse()` and `Rotation.inverted()`.
 - Comparing rotations with `==` or without a tolerance — use
@@ -312,6 +412,8 @@ pl1_new = pl0.inverse() * gpl * tail.inverse()
   spin around `vec_to` is free; use the axes form for full control.
 - Composing rotations in different coordinate systems, or rotating about a
   body axis by pre-multiplying instead of post-multiplying.
-- Hand-rolling global-placement chains across links and containers — use
-  `getGlobalPlacementOf()` and `positionBySupport()` (see
-  `references/freecad-api-map.md` and `references/document-objects.md`).
+- Calling the deprecated `obj.getGlobalPlacement()`, or hand-rolling
+  global-placement chains across links and containers — use
+  `App.GeoFeature.getGlobalPlacementOf()` (section 7).
+- Passing the object from a default `getSelectionEx()` as the root — the
+  container path is already lost; use `getSelectionEx("", 0)`.

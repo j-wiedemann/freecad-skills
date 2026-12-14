@@ -142,6 +142,10 @@ Selection rules:
   `getSubObject(sub)`, and handle already-deleted objects.
 - Use `Gui.Selection.getSelectionEx()` when you need sub-element names and pick
   points; `getSelection()` only returns objects.
+- When positions matter, use `getSelectionEx("", 0)` and
+  `addObserver(observer, 0)`. The defaults resolve to the innermost object and
+  drop the container/link path that `App.GeoFeature.getGlobalPlacementOf()`
+  needs (see `references/rotations-and-placements.md`, section 7).
 - Resolve sub-elements lazily. `getSelectionEx()` objects and `SubElementNames`
   can be expensive to resolve.
 - Preserve and restore selection when a command temporarily changes it.

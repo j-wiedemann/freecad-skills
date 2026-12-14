@@ -182,6 +182,11 @@ Rules:
   one transaction. Ask for input **before** opening the transaction.
 - Separate reading the selection, calculating, and writing the document.
   Functions take their inputs as arguments instead of reading globals.
+- Read the selection with `getSelectionEx("", 0)`, as above: it keeps the root
+  object and path, so shapes come out in global coordinates even inside linked
+  containers. If you need the placement instead of the shape, pass both to
+  `App.GeoFeature.getGlobalPlacementOf()` (`rotations-and-placements.md`,
+  section 7).
 - Leave early with `return` from `main()`, not `sys.exit()`.
 - Tell the user about expected problems; let unexpected exceptions reach the
   Report view. Never `except: pass`. Log with `App.Console`, not `print`.
@@ -343,6 +348,7 @@ Many published macros are old. Do not copy these from them:
 | Code at module level, `global` state | Functions and a `main()` guard |
 | `from FreeCAD import *`, injected `App`/`Gui` names | `import FreeCAD as App`, `import FreeCADGui as Gui` |
 | `App.ActiveDocument.Box001` | The selection, or the object returned by `addObject` |
+| `obj.getGlobalPlacement()` | `App.GeoFeature.getGlobalPlacementOf(target, root, subname)` |
 | Hardcoded `~/.FreeCAD/Macro` | `Path(__file__).parent` |
 | `sys.path.append(...)` | Helper package in the macro directory |
 | `exec(open(...).read())` to share code | `import` |

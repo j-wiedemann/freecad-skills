@@ -252,6 +252,9 @@ Commands that operate on the selection should validate it before doing work:
 - Use `Gui.Selection.getSelection()` for objects.
 - Use `Gui.Selection.getSelectionEx()` when sub-elements (`Face1`, `Edge2`) or
   pick points matter.
+- Use `Gui.Selection.getSelectionEx("", 0)` when global positions matter; it
+  keeps the root object and path (see `references/rotations-and-placements.md`,
+  section 7).
 - Match `obj.TypeId` against expected types/patterns; return a clear message if
   the selection is wrong.
 - Do not rely on selection order unless you explicitly sort/validate it.
